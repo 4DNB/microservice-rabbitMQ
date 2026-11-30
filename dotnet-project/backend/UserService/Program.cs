@@ -16,7 +16,7 @@ app.MapControllers();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await scope.ServiceProvider.GetRequiredService<UserDbContext>().Database.EnsureCreatedAsync();
+    await scope.ServiceProvider.GetRequiredService<UserDbContext>().Database.MigrateAsync();
 }
 
 app.Run();

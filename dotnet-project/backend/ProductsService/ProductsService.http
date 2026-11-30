@@ -1,6 +1,6 @@
-@ProductsService_HostAddress = http://localhost:5214
+@ProductsService_HostAddress = http://localhost:8082
 
-GET {{ProductsService_HostAddress}}/weatherforecast/
+GET {{ProductsService_HostAddress}}/api/v1/products
 Accept: application/json
 
 ###

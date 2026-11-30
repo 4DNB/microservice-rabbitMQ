@@ -10,10 +10,15 @@ public sealed class OrdersController(IOrderApplicationService orders) : Controll
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromHeader(Name = "Idempotency-Key")] Guid idempotencyKey,
-        [FromBody] CreateOrderRequest request,
+        [FromBody] CreateOrderApiRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await orders.CreateAsync(idempotencyKey, request, cancellationToken);
+        var command = new CreateOrderCommand(
+            request.UserId,
+            request.CustomerName,
+            request.CustomerEmail,
+            request.Items.Select(item => new OrderItemCommand(item.ProductId, item.Quantity)).ToList());
+        var result = await orders.CreateAsync(idempotencyKey, command, cancellationToken);
         return result.Status switch
         {
             OrderCreationStatus.Created => StatusCode(201, result.Response),
@@ -23,9 +28,10 @@ public sealed class OrdersController(IOrderApplicationService orders) : Controll
             OrderCreationStatus.InventoryRejected => StatusCode(
                 result.InventoryFailure switch
                 {
-                    InventoryClientStatus.BadRequest => 400,
-                    InventoryClientStatus.NotFound => 404,
-                    InventoryClientStatus.Conflict => 409,
+                    InventoryReservationStatus.InvalidRequest => 400,
+                    InventoryReservationStatus.ProductNotFound => 404,
+                    InventoryReservationStatus.InsufficientStock
+                        or InventoryReservationStatus.ReservationConflict => 409,
                     _ => throw new InvalidOperationException("Rejected inventory result has no failure status.")
                 },
                 new { message = result.Message }),

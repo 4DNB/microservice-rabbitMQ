@@ -1,64 +1,87 @@
-using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
+using System.Text;
 using ProductsService.Domain;
 
 namespace ProductsService.Application;
 
-public record ProductRequest(
-    [property: Required, MinLength(2), MaxLength(150)] string Name,
-    [property: MaxLength(1000)] string? Description,
-    [property: Required, Range(0, 9999999999.99)] decimal Price,
-    [property: Required, Range(0, int.MaxValue)] int Stock,
-    [property: MaxLength(4000000)] string? ImageUrl);
+public record ProductCommand(
+    string Name,
+    string? Description,
+    decimal Price,
+    int Stock,
+    string? ImageUrl);
 
-public record ReserveInventoryItemRequest(long ProductId, int Quantity);
+public record ReserveInventoryItemCommand(long ProductId, int Quantity);
+public record ReserveInventoryCommand(Guid ReservationId, IReadOnlyList<ReserveInventoryItemCommand> Items);
 
-public record ReserveInventoryRequest(
-    Guid ReservationId,
-    [property: Required, MinLength(1)] List<ReserveInventoryItemRequest> Items);
+public record ReservedInventoryItem(long ProductId, string ProductName, int Quantity, decimal UnitPrice);
+public record InventoryReservation(Guid ReservationId, IReadOnlyList<ReservedInventoryItem> Items);
 
-public record ReservationItemResponse(long ProductId, string ProductName, int Quantity, decimal UnitPrice);
-public record ReservationResponse(Guid ReservationId, List<ReservationItemResponse> Items);
+public record ProductResponse(
+    long Id,
+    string Name,
+    string? Description,
+    decimal Price,
+    int Stock,
+    string? ImageUrl,
+    DateTime CreatedAt,
+    DateTime UpdatedAt);
 
-public enum InventoryReservationStatus { Success, ProductNotFound, InsufficientStock }
+public enum InventoryReservationStatus
+{
+    Success,
+    ProductNotFound,
+    InsufficientStock,
+    ReservationConflict,
+    InvalidRequest
+}
 
 public record InventoryReservationResult(
     InventoryReservationStatus Status,
-    ReservationResponse? Reservation = null);
+    InventoryReservation? Reservation = null);
+
+public record InventoryReservationStoreCommand(
+    Guid ReservationId,
+    string RequestFingerprint,
+    IReadOnlyList<ReserveInventoryItemCommand> Items);
 
 public interface IProductRepository
 {
     Task<IReadOnlyList<Product>> GetAllAsync(CancellationToken cancellationToken);
     Task<Product?> GetByIdAsync(long id, CancellationToken cancellationToken);
     Task AddAsync(Product product, CancellationToken cancellationToken);
+    Task UpdateAsync(Product product, CancellationToken cancellationToken);
     void Remove(Product product);
     Task SaveChangesAsync(CancellationToken cancellationToken);
     Task<InventoryReservationResult> ReserveInventoryAsync(
-        Guid reservationId,
-        IReadOnlyList<ReserveInventoryItemRequest> items,
+        InventoryReservationStoreCommand command,
         CancellationToken cancellationToken);
 }
 
 public interface IProductsApplicationService
 {
-    Task<IReadOnlyList<Product>> GetAllAsync(CancellationToken cancellationToken);
-    Task<Product?> GetByIdAsync(long id, CancellationToken cancellationToken);
-    Task<Product> CreateAsync(ProductRequest request, CancellationToken cancellationToken);
-    Task<Product?> UpdateAsync(long id, ProductRequest request, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken);
+    Task<ProductResponse?> GetByIdAsync(long id, CancellationToken cancellationToken);
+    Task<ProductResponse> CreateAsync(ProductCommand command, CancellationToken cancellationToken);
+    Task<ProductResponse?> UpdateAsync(long id, ProductCommand command, CancellationToken cancellationToken);
     Task<bool> DeleteAsync(long id, CancellationToken cancellationToken);
     Task<InventoryReservationResult> ReserveInventoryAsync(
-        ReserveInventoryRequest request,
+        ReserveInventoryCommand command,
         CancellationToken cancellationToken);
 }
 
 public sealed class ProductsApplicationService(IProductRepository repository) : IProductsApplicationService
 {
-    public Task<IReadOnlyList<Product>> GetAllAsync(CancellationToken cancellationToken) =>
-        repository.GetAllAsync(cancellationToken);
+    public async Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken) =>
+        (await repository.GetAllAsync(cancellationToken)).Select(ToResponse).ToList();
 
-    public Task<Product?> GetByIdAsync(long id, CancellationToken cancellationToken) =>
-        repository.GetByIdAsync(id, cancellationToken);
+    public async Task<ProductResponse?> GetByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        var product = await repository.GetByIdAsync(id, cancellationToken);
+        return product is null ? null : ToResponse(product);
+    }
 
-    public async Task<Product> CreateAsync(ProductRequest request, CancellationToken cancellationToken)
+    public async Task<ProductResponse> CreateAsync(ProductCommand request, CancellationToken cancellationToken)
     {
         var product = new Product
         {
@@ -69,11 +92,10 @@ public sealed class ProductsApplicationService(IProductRepository repository) : 
             ImageUrl = request.ImageUrl
         };
         await repository.AddAsync(product, cancellationToken);
-        await repository.SaveChangesAsync(cancellationToken);
-        return product;
+        return ToResponse(product);
     }
 
-    public async Task<Product?> UpdateAsync(long id, ProductRequest request, CancellationToken cancellationToken)
+    public async Task<ProductResponse?> UpdateAsync(long id, ProductCommand request, CancellationToken cancellationToken)
     {
         var product = await repository.GetByIdAsync(id, cancellationToken);
         if (product is null)
@@ -85,8 +107,8 @@ public sealed class ProductsApplicationService(IProductRepository repository) : 
         product.Stock = request.Stock;
         product.ImageUrl = request.ImageUrl;
         product.UpdatedAt = DateTime.UtcNow;
-        await repository.SaveChangesAsync(cancellationToken);
-        return product;
+        await repository.UpdateAsync(product, cancellationToken);
+        return ToResponse(product);
     }
 
     public async Task<bool> DeleteAsync(long id, CancellationToken cancellationToken)
@@ -101,7 +123,34 @@ public sealed class ProductsApplicationService(IProductRepository repository) : 
     }
 
     public Task<InventoryReservationResult> ReserveInventoryAsync(
-        ReserveInventoryRequest request,
-        CancellationToken cancellationToken) =>
-        repository.ReserveInventoryAsync(request.ReservationId, request.Items, cancellationToken);
+        ReserveInventoryCommand request,
+        CancellationToken cancellationToken)
+    {
+        if (request.ReservationId == Guid.Empty
+            || request.Items is null
+            || request.Items.Count == 0
+            || request.Items.Any(item =>
+                item is null || item.ProductId <= 0 || item.Quantity <= 0))
+        {
+            return Task.FromResult(new InventoryReservationResult(InventoryReservationStatus.InvalidRequest));
+        }
+
+        var canonicalItems = request.Items
+            .OrderBy(item => item.ProductId)
+            .ThenBy(item => item.Quantity)
+            .ToList();
+        var fingerprintInput = string.Join(
+            "\n",
+            canonicalItems.Select(item => $"{item.ProductId}:{item.Quantity}"));
+        var fingerprint = Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes(fingerprintInput))).ToLowerInvariant();
+
+        return repository.ReserveInventoryAsync(
+            new InventoryReservationStoreCommand(request.ReservationId, fingerprint, canonicalItems),
+            cancellationToken);
+    }
+
+    private static ProductResponse ToResponse(Product product) =>
+        new(product.Id, product.Name, product.Description, product.Price, product.Stock,
+            product.ImageUrl, product.CreatedAt, product.UpdatedAt);
 }

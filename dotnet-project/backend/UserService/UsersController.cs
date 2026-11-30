@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using UserService.Application;
-using UserService.Domain;
 
 namespace UserService.Api;
 
@@ -10,7 +9,7 @@ public sealed class UsersController(IUserApplicationService users) : ControllerB
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<UserResponse>>> GetAll(CancellationToken cancellationToken) =>
-        Ok((await users.GetAllAsync(cancellationToken)).Select(ToResponse));
+        Ok(await users.GetAllAsync(cancellationToken));
 
     [HttpGet("{id:long}")]
     public async Task<ActionResult<UserResponse>> Get(long id, CancellationToken cancellationToken)
@@ -18,28 +17,30 @@ public sealed class UsersController(IUserApplicationService users) : ControllerB
         var user = await users.GetByIdAsync(id, cancellationToken);
         return user is null
             ? NotFound(new { message = "Usuario no encontrado" })
-            : Ok(ToResponse(user));
+            : Ok(user);
     }
 
     [HttpPost]
     public async Task<ActionResult<UserResponse>> Create(
-        [FromBody] CreateUserRequest request,
+        [FromBody] CreateUserApiRequest request,
         CancellationToken cancellationToken)
     {
-        var user = await users.CreateAsync(request, cancellationToken);
+        var command = new CreateUserCommand(request.Name, request.Email, request.Role);
+        var user = await users.CreateAsync(command, cancellationToken);
         if (user is null)
             return Conflict(new { message = "Ya existe un usuario con ese correo electrónico" });
 
-        return Created($"/api/v1/users/{user.Id}", ToResponse(user));
+        return Created($"/api/v1/users/{user.Id}", user);
     }
 
     [HttpPut("{id:long}")]
     public async Task<ActionResult<UserResponse>> Update(
         long id,
-        [FromBody] UpdateUserRequest request,
+        [FromBody] UpdateUserApiRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await users.UpdateAsync(id, request, cancellationToken);
+        var command = new UpdateUserCommand(request.Name, request.Email, request.Role, request.Status);
+        var result = await users.UpdateAsync(id, command, cancellationToken);
         if (result.Status == UserUpdateStatus.NotFound)
             return NotFound(new { message = "Usuario no encontrado" });
         if (result.Status == UserUpdateStatus.EmailAlreadyExists)
@@ -49,7 +50,7 @@ public sealed class UsersController(IUserApplicationService users) : ControllerB
 
         var updatedUser = result.User
             ?? throw new InvalidOperationException("The update operation completed without returning a user.");
-        return Ok(ToResponse(updatedUser));
+        return Ok(updatedUser);
     }
 
     [HttpDelete("{id:long}")]
@@ -57,16 +58,4 @@ public sealed class UsersController(IUserApplicationService users) : ControllerB
         await users.DeleteAsync(id, cancellationToken)
             ? NoContent()
             : NotFound(new { message = "Usuario no encontrado" });
-
-    private static UserResponse ToResponse(User user) =>
-        new(user.Id, user.Name, user.Email, user.Role, user.Status, user.CreatedAt, user.UpdatedAt);
 }
-
-public record UserResponse(
-    long Id,
-    string Name,
-    string Email,
-    UserRole Role,
-    UserStatus Status,
-    DateTime CreatedAt,
-    DateTime UpdatedAt);

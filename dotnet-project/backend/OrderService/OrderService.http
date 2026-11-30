@@ -1,6 +1,16 @@
-@OrderService_HostAddress = http://localhost:5260
+@OrderService_HostAddress = http://localhost:8083
 
-GET {{OrderService_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{OrderService_HostAddress}}/api/v1/orders
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "customerName": "Customer",
+  "customerEmail": "customer@example.com",
+  "items": [
+    { "productId": 1, "quantity": 1 }
+  ]
+}
 
 ###

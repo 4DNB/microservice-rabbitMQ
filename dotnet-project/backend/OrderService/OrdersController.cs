@@ -18,7 +18,9 @@ public sealed class OrdersController(IOrderApplicationService orders) : Controll
             request.CustomerName,
             request.CustomerEmail,
             request.Items.Select(item => new OrderItemCommand(item.ProductId, item.Quantity)).ToList());
+            
         var result = await orders.CreateAsync(idempotencyKey, command, cancellationToken);
+
         return result.Status switch
         {
             OrderCreationStatus.Created => StatusCode(201, result.Response),

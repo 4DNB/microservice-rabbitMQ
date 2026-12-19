@@ -1,10 +1,9 @@
 package com.example.products.product.application;
 
+import com.example.products.exception.ProductNotFoundException;
 import com.example.products.product.persistence.ProductEntity;
 import com.example.products.product.persistence.ProductRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -28,7 +27,7 @@ public class ProductService {
 
     public ProductEntity findById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+                .orElseThrow(() -> new ProductNotFoundException("Producto no encontrado"));
     }
 
     public ProductEntity update(Long id, String name, String description, BigDecimal price, Integer stock, String imageUrl) {

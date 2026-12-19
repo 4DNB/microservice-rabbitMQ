@@ -66,7 +66,9 @@ class ProductControllerTest {
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/products/{id}", id))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.path", is("/api/v1/products/" + id)));
     }
 
     @Test
@@ -76,7 +78,11 @@ class ProductControllerTest {
                         .content("""
                                 {"name":"Invalid product","price":-1.00,"stock":-1}
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.path", is("/api/v1/products")))
+                .andExpect(jsonPath("$.details.length()").value(org.hamcrest.Matchers.greaterThan(0)));
     }
 
     @Test

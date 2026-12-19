@@ -2,11 +2,16 @@
 
 ASP.NET Core 9 implementation of the sales application. It provides the same three-service API surface as the Java implementation:
 
-- `backend/UserService`: users on port 8081
-- `backend/ProductsService`: products and inventory on port 8082
-- `backend/OrderService`: orders on port 8083
+- `services/user-service`: users on port 8081
+- `services/products-service`: products and inventory on port 8082
+- `services/order-service`: orders on port 8083
 
-Each service has its API project at the service-folder root, with `Application`, `Domain`, and `Infrastructure` projects in subfolders. Application depends on Domain; Infrastructure implements Application's persistence and integration interfaces. API contracts own HTTP validation and map to framework-free application commands, while Infrastructure maps persistence records to and from domain entities. The API host is the composition root.
+Each service keeps its independently buildable projects under `src/api`,
+`src/application`, `src/domain`, and `src/infrastructure`. Persistence adapters
+and migrations live under `src/infrastructure/Persistence`; service-specific
+integrations live under `src/infrastructure/Integrations`. Application depends
+on Domain; Infrastructure implements Application's persistence and integration
+interfaces. The API host composes the layers at startup.
 
 ## SOLID principles in OrderService
 
@@ -18,7 +23,7 @@ Each service has its API project at the service-folder root, with `Application`,
 
 ## Prerequisites
 
-- .NET 9 SDK
+- .NET 10 SDK 10.0.400 or later in the same feature band
 - PostgreSQL
 - Node.js and npm for the shared frontend
 
@@ -54,14 +59,43 @@ Supported configuration variables:
 | `INVENTORY_SERVICE_API_KEY` | Products and Orders | Required shared secret |
 | `PRODUCTS_SERVICE_URL` | Orders | `http://localhost:8082` |
 
+Products and Orders validate the inventory API key at startup. Orders limits
+each Products inventory request to 10 seconds. All three services expose
+`/health/live` and `/health/ready`; readiness checks the service's own database.
+
+## Database migrations
+
+Migrations are not applied automatically when a service starts. Set the
+service's database connection variable from the configuration table above,
+then run the matching command from this directory before starting the service:
+
+```powershell
+dotnet ef database update --project services\user-service\src\infrastructure\UserService.Infrastructure.csproj --startup-project services\user-service\src\infrastructure\UserService.Infrastructure.csproj --context UserDbContext
+dotnet ef database update --project services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj --startup-project services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj --context ProductDbContext
+dotnet ef database update --project services\order-service\src\infrastructure\OrderService.Infrastructure.csproj --startup-project services\order-service\src\infrastructure\OrderService.Infrastructure.csproj --context OrderDbContext
+```
+
+The EF Core CLI version should match the project's EF Core 9 dependencies. If
+`dotnet ef` is not installed, install the matching tool with
+`dotnet tool install --global dotnet-ef --version 9.0.7`.
+
+The infrastructure project is both the migration and EF startup project;
+its design-time factory reads the service's connection environment variable.
+To add a migration, set that variable and run `dotnet ef migrations add
+<MigrationName>` with the same `--project`, `--startup-project`, and
+`--context` values as the corresponding update command, plus
+`--output-dir Persistence\Migrations`. Review generated migrations before
+applying them. The design-time factories fail clearly when the required
+variable is missing.
+
 ## Run the backend
 
 Run each service in a separate terminal from this directory:
 
 ```powershell
-dotnet run --project backend/UserService
-dotnet run --project backend/ProductsService
-dotnet run --project backend/OrderService
+dotnet run --project services\user-service\src\api\UserService.Api.csproj
+dotnet run --project services\products-service\src\api\ProductsService.Api.csproj
+dotnet run --project services\order-service\src\api\OrderService.Api.csproj
 ```
 
 The services listen only on localhost:
@@ -71,10 +105,14 @@ The services listen only on localhost:
 - Internal inventory reservation: `http://localhost:8082/internal/v1/inventory/reservations`
 - Orders service: `http://localhost:8083/api/v1/orders`
 
-EF Core migrations apply automatically at startup. The initial migrations can
-adopt databases created by the previous `EnsureCreated` startup when their
-schema matches the previous service model. Back up and review custom or drifted
-schemas before launching; migrations do not reconcile unrelated schema changes.
+The initial migrations can adopt databases created by the previous
+`EnsureCreated` startup when their schema matches the previous service model.
+Back up and review custom or drifted schemas before applying migrations;
+migrations do not reconcile unrelated schema changes.
+
+The [User](services/user-service/README.md), [Products](services/products-service/README.md),
+and [Orders](services/order-service/README.md) READMEs document owned data, service
+dependencies, and local commands.
 
 ## Run the frontend
 

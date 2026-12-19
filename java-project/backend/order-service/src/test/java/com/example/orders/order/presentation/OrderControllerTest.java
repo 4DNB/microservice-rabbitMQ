@@ -130,6 +130,17 @@ class OrderControllerTest {
                 .andExpect(status().isConflict());
     }
 
+    @Test
+    void returnsStructuredErrorWhenIdempotencyKeyIsMissing() throws Exception {
+        mockMvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(orderRequest()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error").isNotEmpty())
+                .andExpect(jsonPath("$.path", is("/api/v1/orders")));
+    }
+
     private String orderRequest() {
         return """
                 {"userId":42,"customerName":"Taylor Customer","customerEmail":"taylor@example.com",

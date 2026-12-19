@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: Sales Microservices API
+  version: 1.0.0
+paths:
+  /api/v1/users:
+    get:
+      summary: List users
+      tags: [Users]
+      responses:
+        "200":
+          description: User collection
+  /api/v1/products:
+    get:
+      summary: List products
+      tags: [Products]
+      responses:
+        "200":
+          description: Product collection
+  /api/v1/orders:
+    post:
+      summary: Create an order
+      tags: [Orders]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Existing or created order
+        "400":
+          description: Invalid request

@@ -102,9 +102,9 @@ From the repository root:
 $env:INVENTORY_SERVICE_API_KEY = "replace-with-a-random-secret"
 
 cd dotnet-project
-dotnet run --project backend\UserService
-dotnet run --project backend\ProductsService
-dotnet run --project backend\OrderService
+dotnet run --project services\user-service\src\api\UserService.Api.csproj
+dotnet run --project services\products-service\src\api\ProductsService.Api.csproj
+dotnet run --project services\order-service\src\api\OrderService.Api.csproj
 ```
 
 Run the last three commands in separate terminals. See [dotnet-project/README.md](dotnet-project/README.md) for .NET-specific configuration.
@@ -134,6 +134,10 @@ Open the local URL printed by Vite, normally `http://localhost:5173`.
 | `PUT /api/v1/products/{id}` | Update a product |
 | `DELETE /api/v1/products/{id}` | Delete a product |
 | `POST /api/v1/orders` | Create or retry an order; requires `Idempotency-Key` |
+
+## Error handling
+
+Each service owns its domain exception types. Both backend implementations return structured responses for validation failures and exceptions with `timestamp`, `status`, `error`, `message`, `path`, and `details` fields. Known request, authorization, not-found, conflict, dependency, and timeout errors retain their corresponding HTTP status. Unexpected server errors are logged and returned as a generic 500 response without exposing internal exception details.
 
 ## Notes
 

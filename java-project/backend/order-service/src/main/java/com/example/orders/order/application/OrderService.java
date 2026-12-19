@@ -1,5 +1,9 @@
 package com.example.orders.order.application;
 
+import com.example.orders.exception.InventoryRejectedException;
+import com.example.orders.exception.InventoryReservationMismatchException;
+import com.example.orders.exception.InventoryUnavailableException;
+import com.example.orders.exception.OrderConflictException;
 import com.example.orders.inventory.InventoryClient;
 import com.example.orders.inventory.InventoryClientException;
 import com.example.orders.inventory.InventoryReservationItemRequest;
@@ -11,7 +15,6 @@ import com.example.orders.order.presentation.CreateOrderRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -67,15 +70,13 @@ public class OrderService {
             String requestFingerprint
     ) {
         if (!order.getRequestFingerprint().equals(requestFingerprint)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "La clave de idempotencia ya se usó con otra solicitud"
-            );
+            throw new OrderConflictException("La clave de idempotencia ya se usó con otra solicitud");
         }
         if (order.getStatus() == OrderStatus.CONFIRMED) {
             return new PlaceOrderResult(order, false);
         }
         if (order.getStatus() == OrderStatus.REJECTED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El pedido ya fue rechazado");
+            throw new OrderConflictException("El pedido ya fue rechazado");
         }
         return new PlaceOrderResult(confirmPendingOrder(order, request), false);
     }
@@ -88,7 +89,8 @@ public class OrderService {
         try {
             var reservation = inventoryClient.reserve(order.getId(), requestedItems);
             if (!order.getId().equals(reservation.reservationId())) {
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "La reserva de inventario no coincide con el pedido");
+                throw new InventoryReservationMismatchException(
+                        "La reserva de inventario no coincide con el pedido");
             }
 
             List<OrderItemSnapshot> items = reservation.items().stream()
@@ -108,13 +110,11 @@ public class OrderService {
                     || statusCode == HttpStatus.CONFLICT.value()) {
                 order.reject();
                 orderRepository.save(order);
-                throw new ResponseStatusException(
-                        exception.getStatusCode(), "No se pudo reservar el inventario para este pedido"
-                );
+                throw new InventoryRejectedException(
+                        exception.getStatusCode(), "No se pudo reservar el inventario para este pedido");
             }
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE, "El pedido está pendiente; inténtalo de nuevo más tarde"
-            );
+            throw new InventoryUnavailableException(
+                    "El pedido está pendiente; inténtalo de nuevo más tarde");
         }
     }
 

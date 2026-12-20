@@ -3,7 +3,7 @@ using ProductsService.Application;
 using ProductsService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.ConfigureKestrel(options => options.ListenLocalhost(8082));
+builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(8082));
 builder.Services.AddControllers();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173").AllowAnyHeader().AllowAnyMethod()));

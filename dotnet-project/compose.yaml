@@ -1,18 +1,20 @@
 services:
-  postgres-rabbitMQ:
-    image: postgres:16
-    container_name: postgres-rabbitMQ
+  postgres:
+    image: postgres:17
+    container_name: postgres-db
+    restart: unless-stopped
+
     environment:
+      POSTGRES_DB: postgres
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: sales_user_db
     ports:
       - "5432:5432"
     volumes:
-      - postgres-rabbitMQ-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
       - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d sales_user_db"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,11 +24,11 @@ services:
       context: .
       dockerfile: services/user-service/Dockerfile
     environment:
-      DB_URL: Host=postgres-rabbitMQ;Port=5432;Database=sales_user_db;Username=postgres;Password=postgres
+      DB_URL: Host=postgres;Port=5432;Database=sales_user_db;Username=postgres;Password=postgres
     ports:
       - "8081:8081"
     depends_on:
-      postgres-rabbitMQ:
+      postgres:
         condition: service_healthy
 
   products-service:
@@ -34,12 +36,12 @@ services:
       context: .
       dockerfile: services/products-service/Dockerfile
     environment:
-      PRODUCT_DB_URL: Host=postgres-rabbitMQ;Port=5432;Database=sales_product_db;Username=postgres;Password=postgres
+      PRODUCT_DB_URL: Host=postgres;Port=5432;Database=sales_product_db;Username=postgres;Password=postgres
       INVENTORY_SERVICE_API_KEY: postgres
     ports:
       - "8082:8082"
     depends_on:
-      postgres-rabbitMQ:
+      postgres:
         condition: service_healthy
 
   order-service:
@@ -47,16 +49,16 @@ services:
       context: .
       dockerfile: services/order-service/Dockerfile
     environment:
-      ORDER_DB_URL: Host=postgres-rabbitMQ;Port=5432;Database=sales_order_db;Username=postgres;Password=postgres
+      ORDER_DB_URL: Host=postgres;Port=5432;Database=sales_order_db;Username=postgres;Password=postgres
       INVENTORY_SERVICE_API_KEY: postgres
       PRODUCTS_SERVICE_URL: http://products-service:8082
     ports:
       - "8083:8083"
     depends_on:
-      postgres-rabbitMQ:
+      postgres:
         condition: service_healthy
       products-service:
         condition: service_started
 
 volumes:
-  postgres-rabbitMQ-data:
+  postgres-data:

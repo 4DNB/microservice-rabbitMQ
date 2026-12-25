@@ -1,14 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using UserService.Application;
+using UserService.Api.DependencyInjection;
 using UserService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(8081));
-builder.Services.AddControllers();
-builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173").AllowAnyHeader().AllowAnyMethod()));
-builder.Services.AddScoped<IUserApplicationService, UserApplicationService>();
-builder.Services.AddUserInfrastructure(builder.Configuration);
+builder.Services.AddUserApiServices(builder.Configuration);
 
 var app = builder.Build();
 app.UseCors();

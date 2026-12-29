@@ -11,17 +11,17 @@ defaults to `http://localhost:8082`. Inventory calls have a 10-second timeout.
 From the `dotnet-project` directory, apply its migration and start the API:
 
 ```powershell
-dotnet ef database update --project src\infrastructure\OrderService.Infrastructure.csproj --startup-project src\infrastructure\OrderService.Infrastructure.csproj --context OrderDbContext
-dotnet run --project src\api\OrderService.Api.csproj
+dotnet ef database update --project services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj --startup-project services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj --context OrderDbContext
+dotnet run --project services\order-service\src\OrderService.Api\OrderService.Api.csproj
 ```
 
 The Orders API listens on `http://localhost:8083`. Creating an order requires
 an `Idempotency-Key` header containing a GUID. Liveness and database readiness
 checks are available at `/health/live` and `/health/ready`.
 
-The API project under `src/api` owns HTTP contracts and error mapping,
+The API project under `src/OrderService.Api` owns HTTP contracts and error mapping,
 Application coordinates the order workflow, Domain owns order state rules,
-and Infrastructure implements persistence under `src/infrastructure/Persistence`
-and the Products HTTP client under `src/infrastructure/Integrations`. See the
+and Infrastructure implements persistence under `src/OrderService.Infrastructure/Persistence`
+and the Products HTTP client under `src/OrderService.Infrastructure/Integrations`. See the
 [shared .NET guide](../../README.md) for common configuration and migration
 safety notes.

@@ -5,33 +5,57 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "services", "services", "{1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Api", "services\user-service\src\api\UserService.Api.csproj", "{29C5AAA2-88A6-4CD6-8A4F-A52873A58870}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Api", "services\user-service\src\UserService.Api\UserService.Api.csproj", "{29C5AAA2-88A6-4CD6-8A4F-A52873A58870}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Api", "services\products-service\src\api\ProductsService.Api.csproj", "{3E5886EE-4900-45E0-B284-D46D544F7BDA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Api", "services\products-service\src\ProductsService.Api\ProductsService.Api.csproj", "{3E5886EE-4900-45E0-B284-D46D544F7BDA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Api", "services\order-service\src\api\OrderService.Api.csproj", "{95963500-E299-485A-A0FA-AA106A328BA1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Api", "services\order-service\src\OrderService.Api\OrderService.Api.csproj", "{95963500-E299-485A-A0FA-AA106A328BA1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Domain", "services\user-service\src\domain\UserService.Domain.csproj", "{FAC19C40-9352-4653-9284-482DD4187EEE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Domain", "services\user-service\src\UserService.Domain\UserService.Domain.csproj", "{FAC19C40-9352-4653-9284-482DD4187EEE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Application", "services\user-service\src\application\UserService.Application.csproj", "{1FC7FC06-5B52-4248-A16E-6BA010589AB5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Application", "services\user-service\src\UserService.Application\UserService.Application.csproj", "{1FC7FC06-5B52-4248-A16E-6BA010589AB5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Infrastructure", "services\user-service\src\infrastructure\UserService.Infrastructure.csproj", "{41EA704F-83BB-480F-9755-AF0FA7DDF4CF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Infrastructure", "services\user-service\src\UserService.Infrastructure\UserService.Infrastructure.csproj", "{41EA704F-83BB-480F-9755-AF0FA7DDF4CF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Domain", "services\products-service\src\domain\ProductsService.Domain.csproj", "{6234259A-3B44-4C85-9440-53E9FD190284}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Domain", "services\products-service\src\ProductsService.Domain\ProductsService.Domain.csproj", "{6234259A-3B44-4C85-9440-53E9FD190284}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Application", "services\products-service\src\application\ProductsService.Application.csproj", "{29702A2B-5F82-4AAE-8063-25BC6EF2757F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Application", "services\products-service\src\ProductsService.Application\ProductsService.Application.csproj", "{29702A2B-5F82-4AAE-8063-25BC6EF2757F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Infrastructure", "services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj", "{90CD95CD-386B-417F-9387-8ED7FFD69670}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Infrastructure", "services\products-service\src\ProductsService.Infrastructure\ProductsService.Infrastructure.csproj", "{90CD95CD-386B-417F-9387-8ED7FFD69670}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Domain", "services\order-service\src\domain\OrderService.Domain.csproj", "{62093814-98AB-4909-8D75-A8F2EBA7E949}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Domain", "services\order-service\src\OrderService.Domain\OrderService.Domain.csproj", "{62093814-98AB-4909-8D75-A8F2EBA7E949}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Application", "services\order-service\src\application\OrderService.Application.csproj", "{74D8AE87-859B-4768-8902-2D8EEB338A58}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Application", "services\order-service\src\OrderService.Application\OrderService.Application.csproj", "{74D8AE87-859B-4768-8902-2D8EEB338A58}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Infrastructure", "services\order-service\src\infrastructure\OrderService.Infrastructure.csproj", "{4560DF2D-2322-4AC6-AF82-896EA4B65981}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Infrastructure", "services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj", "{4560DF2D-2322-4AC6-AF82-896EA4B65981}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Application.Tests", "services\products-service\tests\ProductsService.Application.Tests\ProductsService.Application.Tests.csproj", "{A709056A-5D66-47D1-AD58-47251120B930}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "user-service", "user-service", "{D1ACB759-D5EB-8632-C2B3-5B44B28075F2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{64FE22DC-9AB7-4EB0-65D2-FF4C0CC45960}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Tests", "services\user-service\tests\UserService.Tests\UserService.Tests.csproj", "{325D5291-1900-48EC-9CF1-7A47C8E3222E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8F2AE1F3-FD3F-F7E2-8474-BDEF420431A1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "order-service", "order-service", "{A708513F-369E-B9C9-45CB-46678DCFD82C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{96D3DE28-F1AB-3243-E204-22A07AA87E8B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Tests", "services\order-service\tests\OrderService.Tests\OrderService.Tests.csproj", "{D079969A-B5CF-47AA-B8FA-D00736918D4B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{4CA80C49-602D-B63F-5B68-EAA043CBA0C5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "products-service", "products-service", "{47054481-EE39-BB8F-9899-498B7ABA7CED}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D856A454-DBB7-11E2-4DA6-34D8E3C971C6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductsService.Tests", "services\products-service\tests\ProductsService.Tests\ProductsService.Tests.csproj", "{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F5BD9F68-8EC8-E413-DCCB-A8A0FA905466}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -199,6 +223,42 @@ Global
 		{A709056A-5D66-47D1-AD58-47251120B930}.Release|x64.Build.0 = Release|Any CPU
 		{A709056A-5D66-47D1-AD58-47251120B930}.Release|x86.ActiveCfg = Release|Any CPU
 		{A709056A-5D66-47D1-AD58-47251120B930}.Release|x86.Build.0 = Release|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Debug|x64.Build.0 = Debug|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Debug|x86.Build.0 = Debug|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Release|x64.ActiveCfg = Release|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Release|x64.Build.0 = Release|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Release|x86.ActiveCfg = Release|Any CPU
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E}.Release|x86.Build.0 = Release|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Debug|x64.Build.0 = Debug|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Debug|x86.Build.0 = Debug|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Release|x64.ActiveCfg = Release|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Release|x64.Build.0 = Release|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Release|x86.ActiveCfg = Release|Any CPU
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B}.Release|x86.Build.0 = Release|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Debug|x64.Build.0 = Debug|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Debug|x86.Build.0 = Debug|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Release|x64.ActiveCfg = Release|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Release|x64.Build.0 = Release|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Release|x86.ActiveCfg = Release|Any CPU
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -217,5 +277,17 @@ Global
 		{74D8AE87-859B-4768-8902-2D8EEB338A58} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{4560DF2D-2322-4AC6-AF82-896EA4B65981} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{A709056A-5D66-47D1-AD58-47251120B930} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{D1ACB759-D5EB-8632-C2B3-5B44B28075F2} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{64FE22DC-9AB7-4EB0-65D2-FF4C0CC45960} = {D1ACB759-D5EB-8632-C2B3-5B44B28075F2}
+		{325D5291-1900-48EC-9CF1-7A47C8E3222E} = {64FE22DC-9AB7-4EB0-65D2-FF4C0CC45960}
+		{8F2AE1F3-FD3F-F7E2-8474-BDEF420431A1} = {D1ACB759-D5EB-8632-C2B3-5B44B28075F2}
+		{A708513F-369E-B9C9-45CB-46678DCFD82C} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{96D3DE28-F1AB-3243-E204-22A07AA87E8B} = {A708513F-369E-B9C9-45CB-46678DCFD82C}
+		{D079969A-B5CF-47AA-B8FA-D00736918D4B} = {96D3DE28-F1AB-3243-E204-22A07AA87E8B}
+		{4CA80C49-602D-B63F-5B68-EAA043CBA0C5} = {A708513F-369E-B9C9-45CB-46678DCFD82C}
+		{47054481-EE39-BB8F-9899-498B7ABA7CED} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{D856A454-DBB7-11E2-4DA6-34D8E3C971C6} = {47054481-EE39-BB8F-9899-498B7ABA7CED}
+		{2CDEFCF6-F9D7-4B97-A0B0-66B0CE3B1E57} = {D856A454-DBB7-11E2-4DA6-34D8E3C971C6}
+		{F5BD9F68-8EC8-E413-DCCB-A8A0FA905466} = {47054481-EE39-BB8F-9899-498B7ABA7CED}
 	EndGlobalSection
 EndGlobal

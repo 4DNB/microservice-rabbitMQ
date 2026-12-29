@@ -17,11 +17,11 @@ function Update-ServiceDatabase {
 }
 
 if ($Service -in @("User", "All")) {
-    Update-ServiceDatabase "User" "services\user-service\src\infrastructure\UserService.Infrastructure.csproj" "UserDbContext"
+    Update-ServiceDatabase "User" "services\user-service\src\UserService.Infrastructure\UserService.Infrastructure.csproj" "UserDbContext"
 }
 if ($Service -in @("Products", "All")) {
-    Update-ServiceDatabase "Products" "services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj" "ProductDbContext"
+    Update-ServiceDatabase "Products" "services\products-service\src\ProductsService.Infrastructure\ProductsService.Infrastructure.csproj" "ProductDbContext"
 }
 if ($Service -in @("Orders", "All")) {
-    Update-ServiceDatabase "Orders" "services\order-service\src\infrastructure\OrderService.Infrastructure.csproj" "OrderDbContext"
+    Update-ServiceDatabase "Orders" "services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj" "OrderDbContext"
 }

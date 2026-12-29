@@ -17,3 +17,6 @@
 # Local settings and logs
 appsettings.*.local.json
 *.log
+/.env
+/.env.*
+!/.env.example

@@ -15,7 +15,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\api\ProductsService.Api.csproj" />
-    <ProjectReference Include="..\..\src\application\ProductsService.Application.csproj" />
+    <ProjectReference Include="..\..\src\ProductsService.Api\ProductsService.Api.csproj" />
+    <ProjectReference Include="..\..\src\ProductsService.Application\ProductsService.Application.csproj" />
   </ItemGroup>
 </Project>

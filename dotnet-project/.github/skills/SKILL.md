@@ -42,9 +42,13 @@ For a new project, confirm:
 Do not introduce a message broker, Kubernetes, Terraform, or a new
 framework without a demonstrated requirement.
 
-Do not introduce MediatR, CQRS infrastructure, generic repositories,
-or a separate project for every feature unless justified by the
-existing architecture or requirements.
+Do not introduce a message broker or CQRS infrastructure by default.
+When CQRS is required, prefer explicit command and query handlers with
+small interfaces over a mediator library unless routing, pipelines, or
+cross-cutting handler behavior justify MediatR or another bus.
+
+Do not introduce generic repositories or a separate project for every
+feature unless justified by the existing architecture or requirements.
 
 ## Project Structure
 
@@ -97,77 +101,104 @@ Do not maintain duplicate migration directories for the same database.
 
 ### Example .NET Service Layout
 
-For a new .NET service, use the following as a starting point:
+For a new multi-project .NET service, use the following as a starting point:
 
 ```text
-user-service/
+service-name/
 ├── src/
-│   ├── api/
+│   │
+│   ├── ServiceName.Api/
 │   │   ├── Controllers/
-│   │   │   └── UsersController.cs
 │   │   ├── Contracts/
-│   │   │   ├── CreateUserRequest.cs
-│   │   │   └── CreateUserResponse.cs
-│   │   ├── ErrorHandling/
-│   │   │   └── ApiExceptionHandler.cs
+│   │   │   ├── Requests/
+│   │   │   └── Responses/
+│   │   ├── Middleware/
+│   │   ├── Filters/
+│   │   ├── Extensions/
 │   │   ├── Program.cs
 │   │   ├── appsettings.json
-│   │   └── UserService.Api.csproj
+│   │   └── ServiceName.Api.csproj
 │   │
-│   ├── application/
-│   │   ├── Users/
-│   │   │   └── CreateUser/
-│   │   │       ├── CreateUserCommand.cs
-│   │   │       ├── CreateUserHandler.cs
-│   │   │       └── CreateUserResult.cs
+│   ├── ServiceName.Application/
+│   │   ├── Features/
+│   │   │   └── FeatureName/
+│   │   │       ├── Commands/
+│   │   │       ├── Queries/
+│   │   │       ├── DTOs/
+│   │   │       └── Validators/
 │   │   ├── Abstractions/
-│   │   │   ├── IUserRepository.cs
-│   │   │   └── IEmailSender.cs
-│   │   └── UserService.Application.csproj
-│   │
-│   ├── domain/
-│   │   ├── Entities/
-│   │   │   └── User.cs
-│   │   ├── ValueObjects/
-│   │   │   └── EmailAddress.cs
+│   │   │   ├── Persistence/
+│   │   │   ├── Services/
+│   │   │   └── Messaging/
+│   │   ├── Behaviors/
 │   │   ├── Exceptions/
-│   │   │   └── DomainException.cs
-│   │   └── UserService.Domain.csproj
+│   │   ├── Mappings/
+│   │   ├── DependencyInjection.cs
+│   │   └── ServiceName.Application.csproj
 │   │
-│   └── infrastructure/
+│   ├── ServiceName.Domain/
+│   │   ├── Entities/
+│   │   ├── ValueObjects/
+│   │   ├── Aggregates/
+│   │   ├── Enums/
+│   │   ├── Events/
+│   │   ├── Exceptions/
+│   │   ├── Specifications/
+│   │   └── ServiceName.Domain.csproj
+│   │
+│   └── ServiceName.Infrastructure/
 │       ├── Persistence/
-│       │   ├── UserDbContext.cs
+│       │   ├── Context/
 │       │   ├── Configurations/
-│       │   │   └── UserConfiguration.cs
 │       │   ├── Repositories/
-│       │   │   └── UserRepository.cs
-│       │   └── Migrations/
-│       ├── Email/
-│       │   └── SmtpEmailSender.cs
+│       │   ├── Migrations/
+│       │   └── UnitOfWork/
+│       ├── ExternalServices/
+│       ├── Messaging/
+│       ├── Caching/
+│       ├── FileStorage/
+│       ├── Identity/
 │       ├── DependencyInjection.cs
-│       └── UserService.Infrastructure.csproj
+│       └── ServiceName.Infrastructure.csproj
 │
 ├── tests/
-│   ├── UserService.Domain.Tests/
-│   ├── UserService.Application.Tests/
-│   ├── UserService.Infrastructure.Tests/
-│   └── UserService.Api.Tests/
+│   ├── ServiceName.Domain.Tests/
+│   ├── ServiceName.Application.Tests/
+│   ├── ServiceName.Infrastructure.Tests/
+│   └── ServiceName.Api.Tests/
+│
+├── docs/
+│   ├── architecture/
+│   └── api/
+│
+├── deployment/
+│   ├── docker/
+│   ├── kubernetes/
+│   └── configurations/
+│
 ├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
 ├── .env.example
+├── .gitignore
 └── README.md
 ```
 
 This layout is illustrative, not a requirement to generate empty files.
 
-Create value objects, email adapters, commands, results, and custom
-error types only when they serve the feature.
+Create folders, projects, adapters, commands, results, and custom error
+types only when they serve the feature.
 
 Use the repository's existing solution format and naming conventions.
 Do not restructure an existing service solely to match this example.
+The repository's current .NET services use project-named directories:
+`src/{ServiceName}.Api`, `src/{ServiceName}.Application`,
+`src/{ServiceName}.Domain`, and `src/{ServiceName}.Infrastructure`.
+Preserve that structure when modifying them.
 
 ## Service Architecture
 
-### src/api/ — HTTP Boundary
+### src/{ServiceName}.Api/ — HTTP Boundary
 
 Contains:
 - Routes, controllers, or minimal API endpoints.
@@ -201,10 +232,25 @@ Keep transport DTOs here, but keep authoritative API specifications
 in root `contracts/`. Synchronize them through generation or validation
 where practical.
 
-### src/application/ — Use Cases and Workflow Coordination
+### src/{ServiceName}.Application/ — Use Cases and Workflow Coordination
+
+When CQRS is used, keep write and read responsibilities explicit. Command
+handlers mutate state and return command results; query handlers read state
+and return read models or application DTOs. Keep command and query types
+near their feature and handlers focused on one use case. Place command
+handlers in the feature's `Commands/` folder and query handlers in `Queries/`;
+do not create a separate `Handlers/` folder. Do not put query logic into
+command handlers or command mutation into query handlers.
+
+For projects that do not need MediatR, a small `ICommandHandler<TCommand,TResult>`
+and `IQueryHandler<TQuery,TResult>` abstraction is sufficient; register
+closed-generic handler implementations explicitly. Controllers should depend
+on the specific handler contracts they execute rather than a broad application
+service. MediatR or a bus is optional and should be introduced only when its
+dispatch and pipeline capabilities solve a demonstrated need.
 
 Contains:
-- Use cases and their handlers.
+- Use cases and CQRS command/query handlers.
 - Application inputs and results, when useful.
 - Business workflow coordination.
 - Transaction boundaries.
@@ -247,7 +293,7 @@ Do not create interfaces for every class by default.
 
 A handler can be a plain C# class. A mediator library is not required.
 
-### src/domain/ — Business Concepts and Invariants
+### src/{ServiceName}.Domain/ — Business Concepts and Invariants
 
 Contains:
 - Business entities.
@@ -286,7 +332,7 @@ Do not require domain code to import infrastructure implementations.
 Use value objects when they meaningfully encapsulate rules or behavior.
 Do not wrap every primitive merely to satisfy a pattern.
 
-### src/infrastructure/ — Technical Implementations
+### src/{ServiceName}.Infrastructure/ — Technical Implementations
 
 Contains:
 - Repository implementations.

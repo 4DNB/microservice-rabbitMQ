@@ -10,9 +10,9 @@ public sealed class ProductsApplicationServiceTests
     public async Task ReserveInventory_RejectsInvalidQuantityWithoutCallingRepository()
     {
         var repository = new FakeProductRepository();
-        var service = new ProductsApplicationService(repository);
+        var handler = new ReserveInventoryCommandHandler(repository);
 
-        var result = await service.ReserveInventoryAsync(
+        var result = await handler.HandleAsync(
             new ReserveInventoryCommand(
                 Guid.NewGuid(),
                 [new ReserveInventoryItemCommand(42, -1)]),
@@ -26,9 +26,9 @@ public sealed class ProductsApplicationServiceTests
     public async Task ReserveInventory_RejectsNullItemWithoutCallingRepository()
     {
         var repository = new FakeProductRepository();
-        var service = new ProductsApplicationService(repository);
+        var handler = new ReserveInventoryCommandHandler(repository);
 
-        var result = await service.ReserveInventoryAsync(
+        var result = await handler.HandleAsync(
             new ReserveInventoryCommand(Guid.NewGuid(), [null!]),
             CancellationToken.None);
 
@@ -40,9 +40,9 @@ public sealed class ProductsApplicationServiceTests
     public async Task ReserveInventory_RejectsEmptyReservationId()
     {
         var repository = new FakeProductRepository();
-        var service = new ProductsApplicationService(repository);
+        var handler = new ReserveInventoryCommandHandler(repository);
 
-        var result = await service.ReserveInventoryAsync(
+        var result = await handler.HandleAsync(
             new ReserveInventoryCommand(Guid.Empty, [new ReserveInventoryItemCommand(42, 1)]),
             CancellationToken.None);
 
@@ -54,10 +54,10 @@ public sealed class ProductsApplicationServiceTests
     public async Task ReserveInventory_UsesStableFingerprintForReorderedItems()
     {
         var repository = new FakeProductRepository();
-        var service = new ProductsApplicationService(repository);
+        var handler = new ReserveInventoryCommandHandler(repository);
         var reservationId = Guid.NewGuid();
 
-        await service.ReserveInventoryAsync(
+        await handler.HandleAsync(
             new ReserveInventoryCommand(
                 reservationId,
                 [
@@ -67,7 +67,7 @@ public sealed class ProductsApplicationServiceTests
             CancellationToken.None);
         var firstFingerprint = repository.LastReservationCommand?.RequestFingerprint;
 
-        await service.ReserveInventoryAsync(
+        await handler.HandleAsync(
             new ReserveInventoryCommand(
                 reservationId,
                 [

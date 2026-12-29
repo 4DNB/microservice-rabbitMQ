@@ -1,15 +1,15 @@
 # .NET Sales Microservices
 
-ASP.NET Core 9 implementation of the sales application. It provides the same three-service API surface as the Java implementation:
+ASP.NET Core implementation of the sales application, using the repository's configured .NET 9 and .NET 10 projects. It provides the same three-service API surface as the Java implementation:
 
 - `services/user-service`: users on port 8081
 - `services/products-service`: products and inventory on port 8082
 - `services/order-service`: orders on port 8083
 
-Each service keeps its independently buildable projects under `src/api`,
-`src/application`, `src/domain`, and `src/infrastructure`. Persistence adapters
-and migrations live under `src/infrastructure/Persistence`; service-specific
-integrations live under `src/infrastructure/Integrations`. Application depends
+Each service keeps its independently buildable projects under `src/ServiceName.Api`,
+`src/ServiceName.Application`, `src/ServiceName.Domain`, and `src/ServiceName.Infrastructure`. Persistence adapters
+and migrations live under `src/ServiceName.Infrastructure/Persistence`; service-specific
+integrations live under `src/ServiceName.Infrastructure/Integrations`. Application depends
 on Domain; Infrastructure implements Application's persistence and integration
 interfaces. The API host composes the layers at startup.
 
@@ -63,6 +63,19 @@ Products and Orders validate the inventory API key at startup. Orders limits
 each Products inventory request to 10 seconds. All three services expose
 `/health/live` and `/health/ready`; readiness checks the service's own database.
 
+### Docker Compose
+
+Copy `.env.example` to `.env`, replace every placeholder, and run Compose from
+this directory:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+Docker Compose reads `.env` automatically. `.env` is ignored by Git; commit only
+`.env.example` with non-secret placeholders.
+
 ## Database migrations
 
 Migrations are not applied automatically when a service starts. Set the
@@ -70,9 +83,9 @@ service's database connection variable from the configuration table above,
 then run the matching command from this directory before starting the service:
 
 ```powershell
-dotnet ef database update --project services\user-service\src\infrastructure\UserService.Infrastructure.csproj --startup-project services\user-service\src\infrastructure\UserService.Infrastructure.csproj --context UserDbContext
-dotnet ef database update --project services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj --startup-project services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj --context ProductDbContext
-dotnet ef database update --project services\order-service\src\infrastructure\OrderService.Infrastructure.csproj --startup-project services\order-service\src\infrastructure\OrderService.Infrastructure.csproj --context OrderDbContext
+dotnet ef database update --project services\user-service\src\UserService.Infrastructure\UserService.Infrastructure.csproj --startup-project services\user-service\src\UserService.Infrastructure\UserService.Infrastructure.csproj --context UserDbContext
+dotnet ef database update --project services\products-service\src\ProductsService.Infrastructure\ProductsService.Infrastructure.csproj --startup-project services\products-service\src\ProductsService.Infrastructure\ProductsService.Infrastructure.csproj --context ProductDbContext
+dotnet ef database update --project services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj --startup-project services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj --context OrderDbContext
 ```
 
 The EF Core CLI version should match the project's EF Core 9 dependencies. If
@@ -93,9 +106,9 @@ variable is missing.
 Run each service in a separate terminal from this directory:
 
 ```powershell
-dotnet run --project services\user-service\src\api\UserService.Api.csproj
-dotnet run --project services\products-service\src\api\ProductsService.Api.csproj
-dotnet run --project services\order-service\src\api\OrderService.Api.csproj
+dotnet run --project services\user-service\src\UserService.Api\UserService.Api.csproj
+dotnet run --project services\products-service\src\ProductsService.Api\ProductsService.Api.csproj
+dotnet run --project services\order-service\src\OrderService.Api\OrderService.Api.csproj
 ```
 
 The services listen only on localhost:

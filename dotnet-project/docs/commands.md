@@ -40,9 +40,9 @@ dotnet tool install --global dotnet-ef --version 9.0.7
 Apply migrations:
 
 ```powershell
-dotnet ef database update --project services\user-service\src\infrastructure\UserService.Infrastructure.csproj --startup-project services\user-service\src\infrastructure\UserService.Infrastructure.csproj --context UserDbContext
-dotnet ef database update --project services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj --startup-project services\products-service\src\infrastructure\ProductsService.Infrastructure.csproj --context ProductDbContext
-dotnet ef database update --project services\order-service\src\infrastructure\OrderService.Infrastructure.csproj --startup-project services\order-service\src\infrastructure\OrderService.Infrastructure.csproj --context OrderDbContext
+dotnet ef database update --project services\user-service\src\UserService.Infrastructure\UserService.Infrastructure.csproj --startup-project services\user-service\src\UserService.Infrastructure\UserService.Infrastructure.csproj --context UserDbContext
+dotnet ef database update --project services\products-service\src\ProductsService.Infrastructure\ProductsService.Infrastructure.csproj --startup-project services\products-service\src\ProductsService.Infrastructure\ProductsService.Infrastructure.csproj --context ProductDbContext
+dotnet ef database update --project services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj --startup-project services\order-service\src\OrderService.Infrastructure\OrderService.Infrastructure.csproj --context OrderDbContext
 ```
 
 Add a migration:
@@ -56,9 +56,9 @@ dotnet ef migrations add <MigrationName> --project <InfrastructureProject> --sta
 Run each service in a separate terminal:
 
 ```powershell
-dotnet run --project services\user-service\src\api\UserService.Api.csproj
-dotnet run --project services\products-service\src\api\ProductsService.Api.csproj
-dotnet run --project services\order-service\src\api\OrderService.Api.csproj
+dotnet run --project services\user-service\src\UserService.Api\UserService.Api.csproj
+dotnet run --project services\products-service\src\ProductsService.Api\ProductsService.Api.csproj
+dotnet run --project services\order-service\src\OrderService.Api\OrderService.Api.csproj
 ```
 
 ## Run with Docker Compose

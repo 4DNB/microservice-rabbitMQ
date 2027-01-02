@@ -24,7 +24,7 @@ internal sealed class ProductsInventoryReservationGateway(
             };
             message.Headers.TryAddWithoutValidation(
                 "X-Inventory-Service-Key",
-                configuration["INVENTORY_SERVICE_API_KEY"] ?? "");
+                configuration["INVENTORY_SERVICE_API_KEY"]!);
 
             using var response = await httpClient.SendAsync(message, cancellationToken);
             var status = response.StatusCode switch
